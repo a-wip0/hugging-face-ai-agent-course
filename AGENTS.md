@@ -24,7 +24,6 @@ Substance over praise. Skip compliments, engage critically, question my assumpti
 
 After changes, run the relevant checks and report results:
 - `uv run ruff check --fix` and `uv run ruff format`
-- `uv run ty check`
 
 State what passed, what failed, and what wasn't run. Never claim something works without running it.
 
@@ -32,7 +31,7 @@ State what passed, what failed, and what wasn't run. Never claim something works
 
 - Use `uv` for everything: `uv add` / `uv remove` for dependencies, `uv run` to execute, `uv sync` to install.
 - Never use `pip`, `pip install`, `python -m venv`, `poetry`, or edit `requirements.txt` by hand unless the repo already uses them.
-- Lint/format with `ruff`, not black, isort, or flake8. Type-check with `ty`, not mypy, unless the repo is configured otherwise.
+- Lint/format with `ruff`, not `black`, `isort`, or `flake8`. No Type-check
 
 ## Environment (Fedora Linux)
 

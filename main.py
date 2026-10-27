@@ -41,8 +41,10 @@ Now begin! Reminder to ALWAYS use the exact characters `Final Answer:` when you 
 # Local Ollama server via its OpenAI-compatible endpoint; no HF token or credits needed.
 client = InferenceClient(base_url="http://localhost:11434/v1")
 
+
 def get_weather(location):
     return f"the weather in {location} is sunny with low temperatures. \n"
+
 
 messages = [
     {"role": "system", "content": SYSTEM_PROMPT},
@@ -62,7 +64,10 @@ print(output.choices[0].message.content)
 
 # Execute the tool and feed the real result back
 messages.append(
-    {"role": "assistant", "content": output.choices[0].message.content + "Observation:\n" + get_weather("London")}
+    {
+        "role": "assistant",
+        "content": output.choices[0].message.content + "Observation:\n" + get_weather("London"),
+    },
 )
 
 # Call 2: model produces the Final Answer

@@ -1,0 +1,19 @@
+# Local overrides for the upstream docker-compose.yml (kept unmodified).
+# Run with podman, not Docker (DOCKER_HOST in ~/.zshrc points at Docker):
+#   DOCKER_HOST=unix:///run/user/1000/podman/podman.sock podman compose up -d
+name: langfuse
+
+# Bind the two ports upstream exposes on all interfaces to localhost only.
+services:
+  langfuse-web:
+    ports: !override
+      - 127.0.0.1:3000:3000
+  minio:
+    ports: !override
+      - 127.0.0.1:9090:9000
+      - 127.0.0.1:9091:9001
+  # Host port 5432 is used by another project's Postgres; Langfuse itself
+  # reaches postgres over the compose network, so only the host side moves.
+  postgres:
+    ports: !override
+      - 127.0.0.1:5433:5432

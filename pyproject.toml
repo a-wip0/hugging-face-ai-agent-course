@@ -6,5 +6,9 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "huggingface-hub>=1.33.0",
+    "langfuse>=5.0.4",
+    "openinference-instrumentation-smolagents>=0.1.45",
+    "opentelemetry-exporter-otlp>=1.45.2",
+    "opentelemetry-sdk>=1.45.2",
     "smolagents[litellm,toolkit]>=1.26.0",
 ]

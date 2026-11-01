@@ -1,0 +1,89 @@
+# Hugging Face AI Agents Course, run locally
+
+My exercises for the [Hugging Face AI Agents Course](https://huggingface.co/learn/agents-course),
+ported to run for free on a local machine: models come from [Ollama](https://ollama.com) instead of
+the Hugging Face Inference API, and tracing goes to a self-hosted Langfuse instead of Langfuse Cloud.
+No Hugging Face token, paid credits, or cloud accounts are needed.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together and why things deviate from the course.
+
+## Progress
+
+| Unit | Folder | Lessons |
+|---|---|---|
+| 1. Introduction to Agents | `unit1_intro/` | [Dummy Agent Library](https://huggingface.co/learn/agents-course/en/unit1/dummy-agent-library), [Tutorial](https://huggingface.co/learn/agents-course/en/unit1/tutorial) |
+| 2.1 smolagents | `unit2_1_smolagents/` | [Code Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents), [Tool Calling Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tool_calling_agents), [Tools](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tools) |
+| 2.2 LlamaIndex | — | not started |
+| 2.3 LangGraph | — | not started |
+
+## Requirements
+
+- Python 3.14 and [uv](https://docs.astral.sh/uv/)
+- [Ollama](https://ollama.com) running on `localhost:11434`
+- [Podman](https://podman.io) with the Docker Compose plugin (only for Langfuse tracing)
+
+## Setup
+
+```bash
+uv sync
+
+# Models
+ollama pull qwen3:8b
+ollama create qwen3-8k -f ollama-models/qwen3-8k.Modelfile   # qwen3:8b with an 8192-token context
+```
+
+## Running
+
+Each lesson is one script. Scripts with several examples take the example name as an argument.
+
+```bash
+# Unit 1
+uv run unit1_intro/dummy_agent_library.py
+uv run unit1_intro/tutorial.py
+
+# Unit 2.1
+uv run unit2_1_smolagents/code_agents.py {search,menu,schedule,alfred}
+uv run unit2_1_smolagents/tool_calling_agents.py
+uv run unit2_1_smolagents/tools.py {decorator,subclass,space,langchain,mcp}
+uv run --env-file .env unit2_1_smolagents/telemetry.py   # needs Langfuse, see below
+```
+
+Expect 20–60 seconds per agent step with `qwen3:8b` on a laptop.
+
+## Langfuse (optional, for `telemetry.py`)
+
+The stack runs under Podman. `DOCKER_HOST` must point at Podman's socket, because the Compose
+plugin otherwise follows a `DOCKER_HOST` that targets Docker.
+
+```bash
+systemctl --user start podman.socket
+cd langfuse-stack
+DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock podman compose up -d    # start
+DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock podman compose stop     # stop
+```
+
+Two git-ignored files hold the secrets:
+
+- `langfuse-stack/.env`: database/storage passwords and the first-run login, project, and API keys
+  (`LANGFUSE_INIT_*`). Compose reads it automatically.
+- `.env`: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL=http://localhost:3000`
+  for the Python client.
+
+The UI is at <http://localhost:3000>; log in with `LANGFUSE_INIT_USER_EMAIL` and
+`LANGFUSE_INIT_USER_PASSWORD` from `langfuse-stack/.env`.
+
+## Troubleshooting
+
+- **Web search fails with "Connection refused" to `*.duckduckgo.com`**: some ISPs block DuckDuckGo at
+  the DNS level (it resolves to a fake IP). Browser "secure DNS" only covers the browser; the system
+  resolver needs DNS-over-TLS too (e.g. systemd-resolved with Cloudflare). When search fails, the
+  agent answers from memory without saying so.
+- **Docker Hub `toomanyrequests` when pulling Langfuse images**: anonymous pull limit. Wait, log in,
+  or copy an image that's already in Docker with `docker save <image> | podman load`.
+
+## Development
+
+```bash
+uv run ruff check --fix
+uv run ruff format
+```

@@ -1,7 +1,7 @@
 [project]
 name = "hugging-face-ai-agent-cource"
 version = "0.1.0"
-description = "Add your description here"
+description = "Hugging Face AI Agents Course exercises, run locally with Ollama"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [

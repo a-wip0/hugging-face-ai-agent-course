@@ -1,3 +1,8 @@
+"""Unit 1 "Dummy Agent Library", ported to local Ollama.
+
+Source: https://huggingface.co/learn/agents-course/en/unit1/dummy-agent-library
+"""
+
 from huggingface_hub import InferenceClient
 
 # This system prompt is a bit more complex and actually contains the function description already appended.

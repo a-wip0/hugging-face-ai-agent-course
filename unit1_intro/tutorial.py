@@ -1,6 +1,8 @@
 """Unit 1 "first agent" tutorial, rebuilt without smolagents.
 
 Uses a local Ollama server and native tool calling instead of smolagents' CodeAgent.
+
+Source: https://huggingface.co/learn/agents-course/en/unit1/tutorial
 """
 
 import datetime

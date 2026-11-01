@@ -9,5 +9,8 @@ wheels/
 # Virtual environments
 .venv
 
+# Tool caches
+.ruff_cache/
+
 # Secrets
 .env

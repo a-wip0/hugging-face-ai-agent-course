@@ -1,0 +1,5 @@
+# qwen3:8b with an 8192-token context. Ollama's OpenAI-compatible /v1 endpoint can't set
+# num_ctx per request, and its default context is too small for smolagents' prompts.
+# Build: ollama create qwen3-8k -f ollama-models/qwen3-8k.Modelfile
+FROM qwen3:8b
+PARAMETER num_ctx 8192

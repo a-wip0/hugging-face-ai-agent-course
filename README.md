@@ -12,7 +12,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together and why t
 | Unit | Folder | Lessons |
 |---|---|---|
 | 1. Introduction to Agents | `unit1_intro/` | [Dummy Agent Library](https://huggingface.co/learn/agents-course/en/unit1/dummy-agent-library), [Tutorial](https://huggingface.co/learn/agents-course/en/unit1/tutorial) |
-| 2.1 smolagents | `unit2_1_smolagents/` | [Code Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents), [Tool Calling Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tool_calling_agents), [Tools](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tools) |
+| 2.1 smolagents | `unit2_1_smolagents/` | [Code Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents), [Tool Calling Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tool_calling_agents), [Tools](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tools), [Retrieval Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/retrieval_agents) |
 | 2.2 LlamaIndex | — | not started |
 | 2.3 LangGraph | — | not started |
 
@@ -45,6 +45,7 @@ uv run unit1_intro/tutorial.py
 uv run unit2_1_smolagents/code_agents.py {search,menu,schedule,alfred}
 uv run unit2_1_smolagents/tool_calling_agents.py
 uv run unit2_1_smolagents/tools.py {decorator,subclass,space,langchain,mcp}
+uv run unit2_1_smolagents/retrieval_agents.py {search,knowledge_base}
 uv run --env-file .env unit2_1_smolagents/telemetry.py   # needs Langfuse, see below
 ```
 

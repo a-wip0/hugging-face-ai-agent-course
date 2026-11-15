@@ -8,7 +8,15 @@ OLLAMA_MODEL_ID = "qwen3-8k"
 OLLAMA_API_BASE = "http://localhost:11434/v1"
 
 
-def ollama_model() -> OpenAIServerModel:
-    """Return a smolagents model backed by the local Ollama server."""
+def ollama_model(model_id: str = OLLAMA_MODEL_ID, **kwargs: object) -> OpenAIServerModel:
+    """Return a smolagents model backed by the local Ollama server.
+
+    Extra keyword arguments are sent with every completion request.
+    """
     # Ollama ignores the API key, but the OpenAI client requires one.
-    return OpenAIServerModel(model_id=OLLAMA_MODEL_ID, api_base=OLLAMA_API_BASE, api_key="ollama")
+    return OpenAIServerModel(
+        model_id=model_id,
+        api_base=OLLAMA_API_BASE,
+        api_key="ollama",
+        **kwargs,
+    )

@@ -12,7 +12,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together and why t
 | Unit | Folder | Lessons |
 |---|---|---|
 | 1. Introduction to Agents | `unit1_intro/` | [Dummy Agent Library](https://huggingface.co/learn/agents-course/en/unit1/dummy-agent-library), [Tutorial](https://huggingface.co/learn/agents-course/en/unit1/tutorial) |
-| 2.1 smolagents | `unit2_1_smolagents/` | [Code Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents), [Tool Calling Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tool_calling_agents), [Tools](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tools), [Retrieval Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/retrieval_agents) |
+| 2.1 smolagents | `unit2_1_smolagents/` | [Code Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents), [Tool Calling Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tool_calling_agents), [Tools](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tools), [Retrieval Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/retrieval_agents), [Multi-Agent Systems](https://huggingface.co/learn/agents-course/en/unit2/smolagents/multi_agent_systems) |
 | 2.2 LlamaIndex | — | not started |
 | 2.3 LangGraph | — | not started |
 
@@ -29,7 +29,8 @@ uv sync
 
 # Models
 ollama pull qwen3:8b
-ollama create qwen3-8k -f ollama-models/qwen3-8k.Modelfile   # qwen3:8b with an 8192-token context
+ollama create qwen3-8k -f ollama-models/qwen3-8k.Modelfile    # qwen3:8b with an 8192-token context
+ollama create qwen3-16k -f ollama-models/qwen3-16k.Modelfile  # 16384 tokens, for multi_agent_systems.py
 ```
 
 ## Running
@@ -46,6 +47,7 @@ uv run unit2_1_smolagents/code_agents.py {search,menu,schedule,alfred}
 uv run unit2_1_smolagents/tool_calling_agents.py
 uv run unit2_1_smolagents/tools.py {decorator,subclass,space,langchain,mcp}
 uv run unit2_1_smolagents/retrieval_agents.py {search,knowledge_base}
+uv run unit2_1_smolagents/multi_agent_systems.py {tool,baseline,planning,multi_agent}  # see its docstring: multi_agent hasn't completed locally
 uv run --env-file .env unit2_1_smolagents/telemetry.py   # needs Langfuse, see below
 ```
 
@@ -75,6 +77,10 @@ The UI is at <http://localhost:3000>; log in with `LANGFUSE_INIT_USER_EMAIL` and
 
 ## Troubleshooting
 
+- **Agents are very slow, and `ollama ps` shows `100% CPU`**: Ollama looks for the GPU when it starts,
+  and at boot it can start before the NVIDIA devices exist. Check with
+  `sudo journalctl -u ollama -b | grep 'inference compute'` (`library=cpu` means it missed the GPU),
+  then fix it with `sudo systemctl restart ollama`.
 - **Web search fails with "Connection refused" to `*.duckduckgo.com`**: some ISPs block DuckDuckGo at
   the DNS level (it resolves to a fake IP). Browser "secure DNS" only covers the browser; the system
   resolver needs DNS-over-TLS too (e.g. systemd-resolved with Cloudflare). When search fails, the

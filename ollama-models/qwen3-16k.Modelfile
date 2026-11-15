@@ -1,0 +1,5 @@
+# qwen3:8b with a 16384-token context, for agents that read web pages (multi-agent lesson).
+# On a 6 GB GPU part of it runs on the CPU, so it's slower than qwen3-8k.
+# Build: ollama create qwen3-16k -f ollama-models/qwen3-16k.Modelfile
+FROM qwen3:8b
+PARAMETER num_ctx 16384

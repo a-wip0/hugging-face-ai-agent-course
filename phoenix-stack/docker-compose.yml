@@ -1,0 +1,21 @@
+# Arize Phoenix, the self-hosted version of LlamaTrace, for unit2_2_llamaindex tracing.
+# Start: cd phoenix-stack && podman compose up -d    UI and OTLP/HTTP: http://localhost:6006
+name: phoenix
+
+services:
+  phoenix:
+    image: docker.io/arizephoenix/phoenix:version-21.1.0
+    ports:
+      - 127.0.0.1:6006:6006 # UI + OTLP over HTTP (/v1/traces)
+      - 127.0.0.1:4317:4317 # OTLP over gRPC
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data # SQLite database, kept in the volume below
+      # Auth is on by default since v21. Off here, because the ports are bound to 127.0.0.1;
+      # otherwise every client needs an API key (what LlamaTrace's PHOENIX_API_KEY is for).
+      PHOENIX_ENABLE_AUTH: "false"
+      PHOENIX_TELEMETRY_ENABLED: "false" # No usage tracking (FullStory, Scarf)
+    volumes:
+      - phoenix_data:/mnt/data
+
+volumes:
+  phoenix_data:

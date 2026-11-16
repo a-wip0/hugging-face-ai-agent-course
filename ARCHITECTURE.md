@@ -7,9 +7,7 @@ How this repo runs the course locally, and where and why it deviates from the co
 ```
 unit1_intro/*.py ── InferenceClient ─────────────┐
                                                  ├──► Ollama  localhost:11434/v1
-unit2_1_smolagents/*.py ── ollama_model() ───────┘    (qwen3:8b, qwen3-8k)
-    │
-unit2_2_llamaindex/*.py ── ollama_llm() ──────────────► Ollama  localhost:11434 (native API)
+unit2_1_smolagents/*.py ── ollama_model() ───────┘    (qwen3:8b, qwen3-8k, qwen3-vl-16k)
     │
     ├── tools ──► DuckDuckGo search, web pages        (internet)
     │         ──► HF Space FLUX.1-schnell             (internet, anonymous quota)
@@ -18,6 +16,14 @@ unit2_2_llamaindex/*.py ── ollama_llm() ────────────
     └── telemetry.py ── OpenTelemetry ──► Langfuse  localhost:3000
                                           (Podman: web, worker, Postgres,
                                            ClickHouse, Redis, MinIO)
+
+unit2_2_llamaindex/*.py ── ollama_llm() ──────────────► Ollama  localhost:11434 (native API, qwen3:8b)
+    │
+    ├── FastEmbed (ONNX, CPU) ── BAAI/bge-small-en-v1.5 embeddings
+    ├── Chroma (embedded, .cache/llamaindex/alfred_chroma_db)
+    │
+    └── components.py trace ── OpenInference/OTLP ──► Phoenix  localhost:6006
+                                                     (Podman: one container, SQLite volume)
 ```
 
 ## Layout
@@ -33,10 +39,12 @@ unit2_2_llamaindex/*.py ── ollama_llm() ────────────
 | `ollama-models/qwen3-16k.Modelfile` | `qwen3:8b` with `num_ctx 16384`, for agents that read web pages |
 | `ollama-models/qwen3-vl-16k.Modelfile` | `qwen3-vl:8b-instruct` (vision) with `num_ctx 16384`, for `vision_agents.py` |
 | `langfuse-stack/` | Upstream Langfuse `docker-compose.yml` (unmodified) + local override |
+| `phoenix-stack/` | Arize Phoenix compose file (pinned image, localhost ports, auth and telemetry off) |
+| `.cache/` (git-ignored) | Downloaded lesson inputs, the FastEmbed model, and the Chroma database |
 
 Conventions: unit folders are `unit<N>_<topic>`, each with an `__init__.py`; scripts with several
 examples dispatch on `sys.argv[1]` through an `EXAMPLES` dict. Folders that aren't Python packages
-use hyphens (`langfuse-stack`, `ollama-models`) so they can't shadow an importable package; for
+use hyphens (`langfuse-stack`, `phoenix-stack`, `ollama-models`) so they can't shadow an importable package; for
 example, a `langfuse/` folder made ruff treat the `langfuse` SDK as first-party.
 
 ## Model access
@@ -91,6 +99,19 @@ The SDK is v5 while the course targets v3: `LANGFUSE_HOST` is deprecated in favo
 `LANGFUSE_BASE_URL`, and the server's legacy `/api/public/traces` endpoint is gone (use
 `/api/public/v2/observations`).
 
+Unit 2.2's `components.py trace` keeps the course's
+`set_global_handler("arize_phoenix", endpoint=...)`, pointed at a local Phoenix instead of
+LlamaTrace. The handler (`llama-index-callbacks-arize-phoenix`) installs
+`LlamaIndexInstrumentor` with an OTLP/HTTP exporter, so a query shows up as one trace: query
+engine, retriever, embedding, tree-summarize synthesis, and the Ollama calls (11 spans).
+Phoenix runs as a single container with SQLite in a named volume. Since v21 it enables
+authentication by default and would answer `401`. `PHOENIX_ENABLE_AUTH=false` turns that off,
+which is acceptable because its ports are bound to `127.0.0.1`. `PHOENIX_TELEMETRY_ENABLED=false`
+matches the Langfuse setup.
+
+Both stacks rely on `podman compose` reaching Podman's socket. The Compose plugin follows
+`DOCKER_HOST`, so that variable must not point at Docker globally (see README, Podman setup).
+
 ## Deviations from the course
 
 | Course | Here | Why |
@@ -118,6 +139,11 @@ The SDK is v5 while the course targets v3: `LANGFUSE_HOST` is deprecated in favo
 | Browser agent `max_steps=20` | 10 | Run time on local hardware |
 | `llama-index-llms-huggingface-api`, `HuggingFaceInferenceAPI(token=hf_token)` | `llama-index-llms-ollama`, `ollama_llm()` | Free, local, no HF token |
 | `max_tokens=100` | `additional_kwargs={"num_predict": 100}` | Ollama's name for the same limit |
+| `HuggingFaceEmbedding("BAAI/bge-small-en-v1.5")` | `FastEmbedEmbedding` with the same model | ONNX on the CPU instead of PyTorch (several GB). `llama-index-embeddings-fastembed` doesn't declare `fastembed`, so it's a direct dependency |
+| LlamaTrace (`PHOENIX_API_KEY`, `llamatrace.com`) | Local Phoenix in Podman, `endpoint="http://localhost:6006/v1/traces"` | No account; same handler code |
+| `./data`, `./alfred_chroma_db` | `.cache/llamaindex/data`, `.cache/llamaindex/alfred_chroma_db` | Kept out of git; needs `SimpleDirectoryReader(exclude_hidden=False)`, since `.cache` is a hidden path |
+| Ingest appends to the Chroma collection | `ingest` recreates the collection | Re-running would otherwise store every node twice |
+| `nest_asyncio.apply()`, top-level `await pipeline.arun(...)` | `asyncio.run(pipeline.arun(...))` | A script has no running event loop |
 
 ## Dependency pins
 

@@ -13,14 +13,14 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together and why t
 |---|---|---|
 | 1. Introduction to Agents | `unit1_intro/` | [Dummy Agent Library](https://huggingface.co/learn/agents-course/en/unit1/dummy-agent-library), [Tutorial](https://huggingface.co/learn/agents-course/en/unit1/tutorial) |
 | 2.1 smolagents | `unit2_1_smolagents/` | [Code Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents), [Tool Calling Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tool_calling_agents), [Tools](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tools), [Retrieval Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/retrieval_agents), [Multi-Agent Systems](https://huggingface.co/learn/agents-course/en/unit2/smolagents/multi_agent_systems), [Vision Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/vision_agents) |
-| 2.2 LlamaIndex | `unit2_2_llamaindex/` | [LlamaHub](https://huggingface.co/learn/agents-course/en/unit2/llama-index/llama-hub) |
+| 2.2 LlamaIndex | `unit2_2_llamaindex/` | [LlamaHub](https://huggingface.co/learn/agents-course/en/unit2/llama-index/llama-hub), [Components](https://huggingface.co/learn/agents-course/en/unit2/llama-index/components) |
 | 2.3 LangGraph | — | not started |
 
 ## Requirements
 
 - Python 3.14 and [uv](https://docs.astral.sh/uv/)
 - [Ollama](https://ollama.com) running on `localhost:11434`
-- [Podman](https://podman.io) with the Docker Compose plugin (only for Langfuse tracing)
+- [Podman](https://podman.io) with the Docker Compose plugin (only for tracing: Langfuse, Phoenix)
 
 ## Setup
 
@@ -59,20 +59,19 @@ uv run --env-file .env unit2_1_smolagents/telemetry.py   # needs Langfuse, see b
 
 # Unit 2.2
 uv run unit2_2_llamaindex/llama_hub.py
+uv run unit2_2_llamaindex/components.py {ingest,query,trace}  # ingest first; trace needs Phoenix, see below
 ```
 
 Expect 20–60 seconds per agent step with `qwen3:8b` on a laptop.
 
 ## Langfuse (optional, for `telemetry.py`)
 
-The stack runs under Podman. `DOCKER_HOST` must point at Podman's socket, because the Compose
-plugin otherwise follows a `DOCKER_HOST` that targets Docker.
+The stack runs under Podman (see [Podman setup](#podman-setup)).
 
 ```bash
-systemctl --user start podman.socket
 cd langfuse-stack
-DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock podman compose up -d    # start
-DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock podman compose stop     # stop
+podman compose up -d    # start
+podman compose stop     # stop
 ```
 
 Two git-ignored files hold the secrets:
@@ -84,6 +83,30 @@ Two git-ignored files hold the secrets:
 
 The UI is at <http://localhost:3000>; log in with `LANGFUSE_INIT_USER_EMAIL` and
 `LANGFUSE_INIT_USER_PASSWORD` from `langfuse-stack/.env`.
+
+## Phoenix (optional, for `components.py trace`)
+
+[Arize Phoenix](https://arize.com/docs/phoenix) is the self-hosted version of the course's
+LlamaTrace. One container, data in a named volume, no secrets: authentication and telemetry are
+off, and the ports are bound to `127.0.0.1`.
+
+```bash
+cd phoenix-stack
+podman compose up -d    # start; UI and OTLP endpoint at http://localhost:6006
+podman compose stop     # stop
+```
+
+## Podman setup
+
+`podman compose` hands off to the Docker Compose plugin, which talks to whatever `DOCKER_HOST`
+names. So `DOCKER_HOST` must not be set globally to Docker's socket; when it's unset, Podman
+points the plugin at its own socket.
+
+```bash
+systemctl --user enable --now podman.socket
+unset DOCKER_HOST          # and remove any `export DOCKER_HOST=...` from your shell profile
+docker context use default # keeps the docker CLI on /var/run/docker.sock for Docker projects
+```
 
 ## Troubleshooting
 
@@ -98,6 +121,11 @@ The UI is at <http://localhost:3000>; log in with `LANGFUSE_INIT_USER_EMAIL` and
 - **`429 Too Many Requests` from `upload.wikimedia.org`**: Wikimedia throttles scripted downloads on
   and off. `vision_agents.py` retries and then caches the images in `.cache/vision_agents/`, so
   only the first run downloads them.
+- **`podman compose` starts containers in Docker, or can't find them**: `DOCKER_HOST` points at
+  Docker. See [Podman setup](#podman-setup).
+- **Phoenix answers `401 Unauthorized` to `/v1/traces`**: Phoenix 21+ enables auth by default;
+  `phoenix-stack/docker-compose.yml` sets `PHOENIX_ENABLE_AUTH=false`. Recreate the container
+  with `podman compose up -d` after changing it.
 - **Docker Hub `toomanyrequests` when pulling Langfuse images**: anonymous pull limit. Wait, log in,
   or copy an image that's already in Docker with `docker save <image> | podman load`.
 

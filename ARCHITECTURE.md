@@ -27,6 +27,7 @@ unit2_1_smolagents/*.py ── ollama_model() ───────┘    (qwen3
 | `unit2_1_smolagents/ollama_model.py` | Shared model factory that replaces the course's `InferenceClientModel()` |
 | `ollama-models/qwen3-8k.Modelfile` | `qwen3:8b` with `num_ctx 8192` |
 | `ollama-models/qwen3-16k.Modelfile` | `qwen3:8b` with `num_ctx 16384`, for agents that read web pages |
+| `ollama-models/qwen3-vl-16k.Modelfile` | `qwen3-vl:8b-instruct` (vision) with `num_ctx 16384`, for `vision_agents.py` |
 | `langfuse-stack/` | Upstream Langfuse `docker-compose.yml` (unmodified) + local override |
 
 Conventions: unit folders are `unit<N>_<topic>`, each with an `__init__.py`; scripts with several
@@ -49,6 +50,13 @@ All lessons use Ollama's OpenAI-compatible endpoint (`http://localhost:11434/v1`
   On a 6 GB GPU, about 4.8 GB of either variant runs on the GPU and the rest on the CPU: measured
   18 tok/s for `qwen3-8k` and 13 tok/s for `qwen3-16k`, against 5–6 tok/s on the CPU alone.
   This script also turns thinking off (`reasoning_effort="none"`), which uses far fewer tokens.
+  `vision_agents.py` uses `qwen3-vl-16k`, since qwen3 can't see images. smolagents sends images
+  as OpenAI `image_url` parts, which Ollama's `/v1` accepts. Each image costs about 1.1k tokens
+  whatever its size, and the task images are resent on every step. It's the `8b-instruct` tag:
+  the default `qwen3-vl:8b` tag always thinks, and neither `reasoning_effort="none"` nor
+  Ollama's `think: false` turns that off (one run spent 2.2k tokens thinking and returned no
+  code). Loaded with a 16k context the model takes about 8 GB, so on a 6 GB GPU more than half
+  runs on the CPU. It replaces qwen3 in VRAM, rather than sharing it.
 
 `LiteLLMModel` was used at first and dropped (see below).
 
@@ -92,6 +100,13 @@ The SDK is v5 while the course targets v3: `LANGFUSE_HOST` is deprecated in favo
 | Final-answer check `(final_answer, agent_memory)` | `(final_answer, agent_memory, agent=None)` | smolagents 1.26 also passes `agent=` |
 | `additional_authorized_imports=["plotly", ...]` | `"plotly.*"`, `"_plotly_utils.*"` | `"plotly"` alone blocks `import plotly.express`; `px.colors.sequential` resolves to a `_plotly_utils` module |
 | Multi-agent `max_steps` 15 (manager) and 10 (web agent) | 8 and 5 | Run time on local hardware |
+| Vision agents on gpt-4o | `qwen3-vl-16k` | Free, local; qwen3 has no vision |
+| helium + Selenium (`from helium import *`, `driver`) | Playwright: the agent gets a live `page`, and the three tools are rewritten for it | Preferred here. Playwright can attach to the installed Chrome Flatpak over CDP, which Selenium can't drive |
+| `helium_instructions` (never defined on the page) | smolagents' `vision_web_browser.py` version, translated to Playwright | The page's code doesn't run without them |
+| Chrome started by helium | `flatpak run com.google.Chrome --remote-debugging-port=9222` with a throwaway profile, then `connect_over_cdp` | Uses the installed Google Chrome; the profile keeps the agent away from yours |
+| Default executor timeout | `executor_kwargs={"timeout_seconds": None}` | smolagents runs code in a worker thread to enforce the timeout, and Playwright's sync API fails across threads |
+| Course `save_screenshot` (`agent.logs`) | smolagents' version (`agent.memory.steps`) | `agent.logs` is gone in smolagents 1.x, and the course version mixes up `step_log`/`step_logs` |
+| Browser agent `max_steps=20` | 10 | Run time on local hardware |
 
 ## Dependency pins
 

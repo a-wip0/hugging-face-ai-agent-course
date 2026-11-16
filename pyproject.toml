@@ -18,8 +18,11 @@ dependencies = [
     "opentelemetry-exporter-otlp>=1.45.2",
     "opentelemetry-sdk>=1.45.2",
     "pandas>=3.1.0",
+    "pillow>=13.0.0",
+    "playwright>=1.65.2",
     "plotly>=7.1.0",
     "rank-bm25>=0.2.2",
+    "requests>=2.34.2",
     "shapely>=2.2.0",
     "smolagents[mcp,openai,toolkit]>=1.26.0",
 ]

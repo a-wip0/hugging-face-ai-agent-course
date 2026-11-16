@@ -17,3 +17,6 @@ wheels/
 
 # Agent outputs
 saved_map.html
+
+# Downloaded lesson inputs
+.cache/

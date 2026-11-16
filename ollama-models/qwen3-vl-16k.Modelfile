@@ -1,0 +1,7 @@
+# qwen3-vl:8b-instruct (vision) with a 16384-token context, for the vision agents lesson.
+# The instruct tag, because the default qwen3-vl:8b tag always thinks: Ollama's `think: false`
+# and `reasoning_effort` don't turn it off.
+# Each image or browser screenshot costs roughly 1-2k tokens on top of smolagents' system prompt.
+# Build: ollama create qwen3-vl-16k -f ollama-models/qwen3-vl-16k.Modelfile
+FROM qwen3-vl:8b-instruct
+PARAMETER num_ctx 16384

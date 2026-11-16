@@ -47,5 +47,5 @@ State what passed, what failed, and what wasn't run. Never claim something works
 
 ## Browser
 
-- For web browsing, page inspection, and UI testing, use the `helium` MCP tools (Helium browser).
-- If `helium` isn't available, stop and tell me; don't fall back to another browser unless I ask.
+- For web browsing, page inspection, and UI testing, use the `Google Chrome` MCP tools (Google Chrome browser).
+- If `Google Chrome` isn't available, stop and tell me; don't fall back to another browser unless I ask.

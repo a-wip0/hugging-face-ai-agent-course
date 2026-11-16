@@ -9,6 +9,8 @@ unit1_intro/*.py ── InferenceClient ─────────────�
                                                  ├──► Ollama  localhost:11434/v1
 unit2_1_smolagents/*.py ── ollama_model() ───────┘    (qwen3:8b, qwen3-8k)
     │
+unit2_2_llamaindex/*.py ── ollama_llm() ──────────────► Ollama  localhost:11434 (native API)
+    │
     ├── tools ──► DuckDuckGo search, web pages        (internet)
     │         ──► HF Space FLUX.1-schnell             (internet, anonymous quota)
     │         ──► pubmedmcp MCP server via uvx ──► PubMed API
@@ -25,6 +27,8 @@ unit2_1_smolagents/*.py ── ollama_model() ───────┘    (qwen3
 | `unit1_intro/` | Unit 1 lessons; call Ollama directly with `InferenceClient` |
 | `unit2_1_smolagents/` | Unit 2.1 lessons; one script per lesson, named after the lesson URL |
 | `unit2_1_smolagents/ollama_model.py` | Shared model factory that replaces the course's `InferenceClientModel()` |
+| `unit2_2_llamaindex/` | Unit 2.2 lessons; same conventions as Unit 2.1 |
+| `unit2_2_llamaindex/ollama_llm.py` | Shared LLM factory that replaces the course's `HuggingFaceInferenceAPI` |
 | `ollama-models/qwen3-8k.Modelfile` | `qwen3:8b` with `num_ctx 8192` |
 | `ollama-models/qwen3-16k.Modelfile` | `qwen3:8b` with `num_ctx 16384`, for agents that read web pages |
 | `ollama-models/qwen3-vl-16k.Modelfile` | `qwen3-vl:8b-instruct` (vision) with `num_ctx 16384`, for `vision_agents.py` |
@@ -37,7 +41,8 @@ example, a `langfuse/` folder made ruff treat the `langfuse` SDK as first-party.
 
 ## Model access
 
-All lessons use Ollama's OpenAI-compatible endpoint (`http://localhost:11434/v1`).
+Units 1 and 2.1 use Ollama's OpenAI-compatible endpoint (`http://localhost:11434/v1`); Unit 2.2
+uses Ollama's native API through LlamaIndex's Ollama integration.
 
 - **Unit 1** uses `huggingface_hub.InferenceClient(base_url=...)` with `qwen3:8b`, as close to the
   course code as possible. `tutorial.py` reimplements the tutorial without smolagents: a loop over
@@ -57,6 +62,10 @@ All lessons use Ollama's OpenAI-compatible endpoint (`http://localhost:11434/v1`
   Ollama's `think: false` turns that off (one run spent 2.2k tokens thinking and returned no
   code). Loaded with a 16k context the model takes about 8 GB, so on a 6 GB GPU more than half
   runs on the CPU. It replaces qwen3 in VRAM, rather than sharing it.
+- **Unit 2.2** uses `llama_index.llms.ollama.Ollama` (from LlamaHub's `llama-index-llms-ollama`)
+  with `qwen3:8b`. The native API takes `context_window` (8192) per request, so it needs no
+  Modelfile, and `thinking=False` turns thinking off. Ollama has no `max_tokens`; the
+  equivalent is `additional_kwargs={"num_predict": ...}`.
 
 `LiteLLMModel` was used at first and dropped (see below).
 
@@ -107,6 +116,8 @@ The SDK is v5 while the course targets v3: `LANGFUSE_HOST` is deprecated in favo
 | Default executor timeout | `executor_kwargs={"timeout_seconds": None}` | smolagents runs code in a worker thread to enforce the timeout, and Playwright's sync API fails across threads |
 | Course `save_screenshot` (`agent.logs`) | smolagents' version (`agent.memory.steps`) | `agent.logs` is gone in smolagents 1.x, and the course version mixes up `step_log`/`step_logs` |
 | Browser agent `max_steps=20` | 10 | Run time on local hardware |
+| `llama-index-llms-huggingface-api`, `HuggingFaceInferenceAPI(token=hf_token)` | `llama-index-llms-ollama`, `ollama_llm()` | Free, local, no HF token |
+| `max_tokens=100` | `additional_kwargs={"num_predict": 100}` | Ollama's name for the same limit |
 
 ## Dependency pins
 

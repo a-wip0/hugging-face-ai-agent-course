@@ -144,6 +144,8 @@ Both stacks rely on `podman compose` reaching Podman's socket. The Compose plugi
 | `./data`, `./alfred_chroma_db` | `.cache/llamaindex/data`, `.cache/llamaindex/alfred_chroma_db` | Kept out of git; needs `SimpleDirectoryReader(exclude_hidden=False)`, since `.cache` is a hidden path |
 | Ingest appends to the Chroma collection | `ingest` recreates the collection | Re-running would otherwise store every node twice |
 | `nest_asyncio.apply()`, top-level `await pipeline.arun(...)` | `asyncio.run(pipeline.arun(...))` | A script has no running event loop |
+| `GmailToolSpec` tools | Listed only (as in the notebook) | Calling them needs Google OAuth credentials |
+| `BasicMCPClient("http://127.0.0.1:8000/sse")` + `get_agent(...)` | `BasicMCPClient("uvx", args=[... "pubmedmcp@0.1.3"])`, tools listed | The page assumes a running server and uses `get_agent` before the agents lesson defines it; reuses Unit 2.1's PubMed server over stdio |
 
 ## Dependency pins
 

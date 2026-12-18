@@ -73,7 +73,9 @@ uses Ollama's native API through LlamaIndex's Ollama integration.
 - **Unit 2.2** uses `llama_index.llms.ollama.Ollama` (from LlamaHub's `llama-index-llms-ollama`)
   with `qwen3:8b`. The native API takes `context_window` (8192) per request, so it needs no
   Modelfile, and `thinking=False` turns thinking off. Ollama has no `max_tokens`; the
-  equivalent is `additional_kwargs={"num_predict": ...}`.
+  equivalent is `additional_kwargs={"num_predict": ...}`. The exception is `agents.py`, whose agents
+  run with thinking on (`ollama_llm(thinking=True)`). With thinking off, Ollama 0.40.6 returned an
+  empty reply, with no text and no tool call, for the RAG agent's tool call (7 of 7 tries; with thinking on, 4 of 5 runs worked).
 
 `LiteLLMModel` was used at first and dropped (see below).
 
@@ -145,6 +147,8 @@ Both stacks rely on `podman compose` reaching Podman's socket. The Compose plugi
 | Ingest appends to the Chroma collection | `ingest` recreates the collection | Re-running would otherwise store every node twice |
 | `nest_asyncio.apply()`, top-level `await pipeline.arun(...)` | `asyncio.run(pipeline.arun(...))` | A script has no running event loop |
 | `GmailToolSpec` tools | Listed only (as in the notebook) | Calling them needs Google OAuth credentials |
+| `agent.run(..., ctx=ctx)` twice to remember the name | Also `memory=ChatMemoryBuffer` shared across both runs | llama-index-workflows 2.26.1 rebuilds a reused Context from its serialized state and skips the `memory` key, so the second run starts with empty memory |
+| Agents with the course model (no thinking) | `agents.py` agents use qwen3 with thinking on | With thinking off, Ollama dropped the RAG agent's tool call and returned an empty reply |
 | `BasicMCPClient("http://127.0.0.1:8000/sse")` + `get_agent(...)` | `BasicMCPClient("uvx", args=[... "pubmedmcp@0.1.3"])`, tools listed | The page assumes a running server and uses `get_agent` before the agents lesson defines it; reuses Unit 2.1's PubMed server over stdio |
 
 ## Dependency pins

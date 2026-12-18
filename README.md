@@ -13,7 +13,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together and why t
 |---|---|---|
 | 1. Introduction to Agents | `unit1_intro/` | [Dummy Agent Library](https://huggingface.co/learn/agents-course/en/unit1/dummy-agent-library), [Tutorial](https://huggingface.co/learn/agents-course/en/unit1/tutorial) |
 | 2.1 smolagents | `unit2_1_smolagents/` | [Code Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/code_agents), [Tool Calling Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tool_calling_agents), [Tools](https://huggingface.co/learn/agents-course/en/unit2/smolagents/tools), [Retrieval Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/retrieval_agents), [Multi-Agent Systems](https://huggingface.co/learn/agents-course/en/unit2/smolagents/multi_agent_systems), [Vision Agents](https://huggingface.co/learn/agents-course/en/unit2/smolagents/vision_agents) |
-| 2.2 LlamaIndex | `unit2_2_llamaindex/` | [LlamaHub](https://huggingface.co/learn/agents-course/en/unit2/llama-index/llama-hub), [Components](https://huggingface.co/learn/agents-course/en/unit2/llama-index/components), [Tools](https://huggingface.co/learn/agents-course/en/unit2/llama-index/tools) |
+| 2.2 LlamaIndex | `unit2_2_llamaindex/` | [LlamaHub](https://huggingface.co/learn/agents-course/en/unit2/llama-index/llama-hub), [Components](https://huggingface.co/learn/agents-course/en/unit2/llama-index/components), [Tools](https://huggingface.co/learn/agents-course/en/unit2/llama-index/tools), [Agents](https://huggingface.co/learn/agents-course/en/unit2/llama-index/agents) |
 | 2.3 LangGraph | — | not started |
 
 ## Requirements
@@ -61,6 +61,7 @@ uv run --env-file .env unit2_1_smolagents/telemetry.py   # needs Langfuse, see b
 uv run unit2_2_llamaindex/llama_hub.py
 uv run unit2_2_llamaindex/components.py {ingest,query,trace}  # ingest first; trace needs Phoenix, see below
 uv run unit2_2_llamaindex/tools.py {function,query_engine,toolspec,mcp}  # query_engine needs components.py ingest
+uv run unit2_2_llamaindex/agents.py {math,memory,rag,multi_agent}        # rag, multi_agent need components.py ingest
 ```
 
 Expect 20–60 seconds per agent step with `qwen3:8b` on a laptop.
